@@ -116,6 +116,19 @@ export function initAuthGuard(onSuccess) {
             }
             const company = companySnap.data();
 
+            // Verify Perform module is enabled
+            const modulesEnabled = company.modulesEnabled || {};
+            const isPerformEnabled = Object.prototype.hasOwnProperty.call(modulesEnabled, "perform")
+                ? modulesEnabled.perform === true
+                : (Array.isArray(company.features) ? company.features.includes("performModule") : false);
+
+            if (!isPerformEnabled) {
+                alert("The Perform module is not enabled for this workspace.");
+                await signOut(auth);
+                window.location.href = `https://space.workcosmo.in?companyId=${userCompanyId}`;
+                return;
+            }
+
             // Store in Session
             sessionStorage.setItem("tenant_client_id", userCompanyId);
 
